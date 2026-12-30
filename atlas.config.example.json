@@ -1,0 +1,10 @@
+{
+  "category_overrides": {
+    "my-side-project": "游戏与交互",
+    "old-experiments": "缓存与临时"
+  },
+  "ignore_dirs": [
+    ".idea",
+    ".vscode"
+  ]
+}

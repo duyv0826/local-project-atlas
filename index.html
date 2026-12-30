@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Project Atlas · 本地项目全景图鉴 &amp; 工程体检台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-a" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-b" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">
+          <span class="pulse-dot"></span>
+          <span>离线只读示例 · 零依赖本地启动台</span>
+        </div>
+        <h1>Local Project Atlas <span class="amp">&amp;</span> 工程体检台</h1>
+        <p class="hero-sub">
+          一条 Python 标准库命令扫描任意本地项目文件夹，生成可交互的离线图鉴、健康度体检报告、统一启动台与可复用作品集 Markdown。
+        </p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-chip">
+          <span class="meta-label">扫描时间</span>
+          <strong id="meta-generated">—</strong>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">扫描根目录</span>
+          <code id="meta-root">—</code>
+        </div>
+        <div class="meta-hint">
+          刷新数据：运行 <code>python scan_projects.py --root &lt;dir&gt;</code>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="action-btn" id="btn-privacy-mode" title="开启后自动遮罩本机路径、姓名、学号与 UID，适合截图分享">
+            隐私脱敏：关
+          </button>
+          <button type="button" class="action-btn primary" id="btn-copy-portfolio">
+            复制作品集 Markdown
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid" aria-label="核心统计指标"></section>
+
+    <section class="charts-grid" aria-label="数据可视化">
+      <article class="panel panel-wide">
+        <div class="panel-head">
+          <div>
+            <h2 id="activity-title">12 月创作脉搏</h2>
+            <p class="panel-desc">按各项目最新文件修改日期分布；点击任意柱子可筛选当天活跃项目</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="chip-btn hidden" id="clear-date-filter">清除日期筛选</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="activity-chart"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>分类分布 &amp; 空间占比</h2>
+            <p class="panel-desc">切换视角查看项目数量与磁盘体积构成</p>
+          </div>
+          <div class="segmented" role="group" aria-label="分类视图切换">
+            <button type="button" class="seg-btn active" data-cat-mode="count">按项目数</button>
+            <button type="button" class="seg-btn" data-cat-mode="size">按空间</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="category-chart"></div>
+      </article>
+    </section>
+
+    <section class="insights-grid" aria-label="体检洞察与空间大户">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>空间大户 Top 5</h2>
+            <p class="panel-desc">占用磁盘最多的目录（含缓存与资产文件）</p>
+          </div>
+        </div>
+        <div id="top-space-list" class="space-list"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>工程规范体检建议</h2>
+            <p class="panel-desc">基于 Git、README、测试与大文件检测自动汇总</p>
+          </div>
+        </div>
+        <div id="recommendations-list" class="rec-list"></div>
+        <div id="loose-files-bar" class="loose-bar hidden"></div>
+      </article>
+    </section>
+
+    <section class="controls" aria-label="项目筛选与排序">
+      <div class="category-pills" id="category-pills"></div>
+      <div class="controls-right">
+        <label class="search-box" aria-label="搜索项目">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21 21l-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/>
+          </svg>
+          <input type="search" id="search-input" placeholder="搜索项目名、摘要、语言…" autocomplete="off" />
+        </label>
+        <select id="sort-select" class="sort-select" aria-label="排序方式">
+          <option value="recent">排序：最近活跃</option>
+          <option value="size">排序：磁盘体积</option>
+          <option value="loc">排序：代码行数</option>
+          <option value="files">排序：文件数量</option>
+          <option value="health">排序：健康度高→低</option>
+          <option value="health-asc">排序：健康度低→高</option>
+        </select>
+        <label class="toggle-temp">
+          <input type="checkbox" id="only-launchable-toggle" />
+          <span>仅看可打开</span>
+        </label>
+        <label class="toggle-temp">
+          <input type="checkbox" id="show-temp-toggle" checked />
+          <span>含缓存与临时</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="result-bar">
+      <span id="result-summary">正在加载项目…</span>
+      <span id="active-filter-tag" class="active-filter-tag hidden"></span>
+    </div>
+
+    <main class="project-grid" id="project-grid" aria-live="polite"></main>
+
+    <footer class="footer">
+      <span>Local Project Atlas · 纯原生 HTML/CSS/SVG/JS · MIT License</span>
+      <span>当前展示为虚构示例数据，运行 <code>python scan_projects.py</code> 扫描你自己的目录</span>
+    </footer>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-badges" id="drawer-badges"></div>
+        <h2 id="drawer-title">项目详情</h2>
+      </div>
+      <button type="button" class="icon-close" id="drawer-close" aria-label="关闭详情面板">×</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="atlas-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
